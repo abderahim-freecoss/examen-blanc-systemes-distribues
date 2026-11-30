@@ -1,0 +1,28 @@
+package ma.enset.inventory.commands;
+
+import org.axonframework.modelling.command.*;
+import org.axonframework.commandhandling.CommandHandler;
+import org.axonframework.eventsourcing.EventSourcingHandler;
+import org.axonframework.spring.stereotype.Aggregate;
+import ma.enset.inventory.common.ProductMessages.*;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+@Aggregate
+public class ProductAggregate {
+    @AggregateIdentifier
+    private String id;
+
+    protected ProductAggregate() {}
+
+    @CommandHandler
+    public ProductAggregate(Create command) {
+        AggregateLifecycle.apply(new Created(command.id(), command.data()));
+    }
+
+    @EventSourcingHandler
+    public void on(Created event) {
+        id = event.id();
+    }
+}
