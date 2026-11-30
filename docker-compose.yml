@@ -180,8 +180,15 @@ services:
         condition: service_started
     ports: ["127.0.0.1:8080:8080"]
 
+  frontend:
+    build: ./frontend
+    depends_on:
+      - gateway-service
+    ports: ["127.0.0.1:3000:80"]
+
 volumes:
   mysql-data:
   axon-data:
   axon-events:
   kafka-data:
+
