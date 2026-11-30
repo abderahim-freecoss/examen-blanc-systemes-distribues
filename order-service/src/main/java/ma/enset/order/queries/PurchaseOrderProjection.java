@@ -10,15 +10,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class PurchaseOrderProjection {
     private final PurchaseOrderRepository repository;
+    private final OrderOutboxRepository outbox;
 
-    public PurchaseOrderProjection(PurchaseOrderRepository repository) {
+    public PurchaseOrderProjection(PurchaseOrderRepository repository, OrderOutboxRepository outbox) {
         this.repository = repository;
+        this.outbox = outbox;
     }
 
     @EventHandler
     @Transactional
     public void on(Created event) {
-        repository.save(new PurchaseOrder(event));
+        PurchaseOrder order = repository.save(new PurchaseOrder(event));
+        if (!outbox.existsById(event.id())) {
+            outbox.save(new OrderOutbox(order));
+        }
     }
 
     @EventHandler
@@ -37,3 +42,4 @@ public class PurchaseOrderProjection {
         return repository.findAll();
     }
 }
+
