@@ -1,7 +1,7 @@
 name: examen-distribue
 x-backend: &backend
   image: exam-order-platform:local
-  build: .
+  pull_policy: never
   restart: on-failure
   mem_limit: 512m
 
@@ -156,6 +156,7 @@ services:
 
   discovery-service:
     <<: *backend
+    build: .
     command: ["discovery-service-1.0.0-SNAPSHOT.jar"]
 
   config-service:
@@ -191,4 +192,5 @@ volumes:
   axon-data:
   axon-events:
   kafka-data:
+
 

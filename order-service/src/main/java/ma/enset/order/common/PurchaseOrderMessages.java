@@ -34,7 +34,7 @@ public final class PurchaseOrderMessages {
         }
     }
 
-    public record Data(@NotBlank @Size(max = 36) String customerId, @NotNull @FutureOrPresent LocalDate deliveryDate, @NotBlank @Size(max = 255) String deliveryAddress, @NotEmpty @Size(max = 100) List<@Valid OrderLine> lines) {}
+    public record Data(@NotBlank @Size(max = 36) String customerId, @NotNull @FutureOrPresent LocalDate deliveryDate, @NotBlank @Size(max = 255) String deliveryAddress, @NotEmpty @Size(max = 100) List<@NotNull @Valid OrderLine> lines) {}
 
     public record Create(@org.axonframework.modelling.command.TargetAggregateIdentifier String id, Data data, Instant orderedAt) {}
     public record Created(String id, Data data, Instant orderedAt) {}
@@ -44,3 +44,4 @@ public final class PurchaseOrderMessages {
     public record Find(String id) {}
     public record ListAll() {}
 }
+
