@@ -1,0 +1,11 @@
+target/
+node_modules/
+dist/
+.env
+.idea/
+*.iml
+
+/docs/
+/output/
+/rapport.zip
+/rapport/
