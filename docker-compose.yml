@@ -10,6 +10,7 @@ services:
     image: mysql:8
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-exam-root-local}
+      MYSQL_INITDB_SKIP_TZINFO: "1"
       MYSQL_USER: exam_app
       MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:-exam-app-local}
     volumes:
@@ -23,7 +24,9 @@ services:
 
   axonserver:
     image: axoniq/axonserver:2024.2.4
+    mem_limit: 512m
     environment:
+      JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2 -Xmx320m
       AXONIQ_AXONSERVER_STANDALONE: "true"
       AXONIQ_AXONSERVER_HOSTNAME: axonserver
     ports: ["127.0.0.1:8024:8024"]
@@ -34,6 +37,8 @@ services:
   kafka:
     image: apache/kafka:3.9.1
     environment:
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx384m
+      KAFKA_OPTS: -XX:ActiveProcessorCount=2
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
@@ -51,14 +56,15 @@ services:
     volumes: ["kafka-data:/var/lib/kafka/data"]
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic orders-created --partitions 1 --replication-factor 1"]
-      interval: 10s
-      timeout: 8s
+      interval: 20s
+      timeout: 30s
       retries: 25
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.1
     command: ["start-dev", "--import-realm", "--http-port=8180", "--hostname=http://localhost:8180"]
     environment:
+      JAVA_OPTS_APPEND: -XX:ActiveProcessorCount=2 -Xmx448m
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-exam-keycloak-local}
     ports: ["127.0.0.1:8180:8180"]

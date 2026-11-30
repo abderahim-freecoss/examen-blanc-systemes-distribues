@@ -1,7 +1,8 @@
-param(
+﻿param(
     [string]$Gateway = 'http://localhost:8080',
     [string]$Identity = 'http://localhost:8180',
-    [string]$ClientSecret = 'orders-smoke-local'
+    [string]$ClientSecret = 'orders-smoke-local',
+    [int]$StartupAttempts = 150
 )
 $ErrorActionPreference = 'Stop'
 
@@ -27,12 +28,15 @@ function Call-Api([string]$Path, [string]$Method = 'Get', $Body = $null) {
     Invoke-RestMethod @request
 }
 
-try {
-    $null = Invoke-RestMethod -Uri "$Gateway/orders"
-    throw 'Le Gateway accepte les appels anonymes.'
-} catch {
-    if (!$_.Exception.Response -or [int]$_.Exception.Response.StatusCode -ne 401) { throw }
-}
+$null = Wait-Result {
+    try {
+        $null = Invoke-RestMethod -Uri "$Gateway/orders"
+        throw 'Le Gateway accepte les appels anonymes.'
+    } catch {
+        if (!$_.Exception.Response -or [int]$_.Exception.Response.StatusCode -ne 401) { throw }
+        $true
+    }
+} 'réponse HTTP 401 de la passerelle' $StartupAttempts
 Write-Host 'OK OAuth2 : accès anonyme refusé (401).'
 
 $token = Wait-Result {
@@ -41,11 +45,11 @@ $token = Wait-Result {
         client_id = 'orders-smoke'
         client_secret = $ClientSecret
     }
-} 'jeton Keycloak'
+} 'jeton Keycloak' $StartupAttempts
 $headers = @{ Authorization = "Bearer $($token.access_token)" }
-$null = Wait-Result { $null = Call-Api '/customers'; $true } 'customer-service disponible'
-$null = Wait-Result { $null = Call-Api '/categories'; $true } 'inventory-service disponible'
-$null = Wait-Result { $null = Call-Api '/orders'; $true } 'order-service disponible'
+$null = Wait-Result { $null = Call-Api '/customers'; $true } 'customer-service disponible' $StartupAttempts
+$null = Wait-Result { $null = Call-Api '/categories'; $true } 'inventory-service disponible' $StartupAttempts
+$null = Wait-Result { $null = Call-Api '/orders'; $true } 'order-service disponible' $StartupAttempts
 $tag = [guid]::NewGuid().ToString().Substring(0, 8)
 $customer = Call-Api '/customers' Post @{
     name = "Client $tag"; address = 'Mohammedia'; email = "$tag@example.test"; phone = '0600000000'
