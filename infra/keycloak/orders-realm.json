@@ -1,0 +1,73 @@
+{
+  "realm": "orders",
+  "enabled": true,
+  "displayName": "Gestion des commandes",
+  "sslRequired": "external",
+  "clients": [
+    {
+      "clientId": "orders-web",
+      "name": "Commandes Web",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "Audience de la passerelle",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "orders-api",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "orders-smoke",
+      "name": "Vérification locale",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "orders-smoke-local",
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "Audience de la passerelle",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "orders-api",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "demo",
+      "enabled": true,
+      "firstName": "Compte",
+      "lastName": "Démo",
+      "email": "demo@example.test",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-orders-local",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}
