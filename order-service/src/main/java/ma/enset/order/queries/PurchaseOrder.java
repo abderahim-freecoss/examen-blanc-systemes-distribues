@@ -15,7 +15,7 @@ public class PurchaseOrder {
     private LocalDate deliveryDate;
     private String deliveryAddress;
     @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
-    private List<@Valid OrderLine> lines;
+    private List<OrderLine> lines;
     private Instant orderedAt;
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
@@ -37,9 +37,10 @@ public class PurchaseOrder {
     public String getCustomerId() { return customerId; }
     public LocalDate getDeliveryDate() { return deliveryDate; }
     public String getDeliveryAddress() { return deliveryAddress; }
-    public List<@Valid OrderLine> getLines() { return lines; }
+    public List<OrderLine> getLines() { return lines; }
     public Instant getOrderedAt() { return orderedAt; }
     public OrderStatus getStatus() { return status; }
     public void changeStatus(OrderStatus status) { this.status = status; }
     public BigDecimal getTotal() { return lines.stream().map(OrderLine::total).reduce(BigDecimal.ZERO, BigDecimal::add); }
 }
+
