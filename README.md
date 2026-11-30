@@ -2,7 +2,6 @@
 
 Projet ENSET Mohammedia de gestion des clients, du catalogue et des commandes. L’architecture reprend le découpage Spring Cloud d’eBank et l’organisation Axon en commandes, événements et projections.
 
-- [Historique des commits](https://github.com/abderahim-freecoss/examen-blanc-systemes-distribues/commits/main/)
 
 ## Démarrer avec Docker
 
