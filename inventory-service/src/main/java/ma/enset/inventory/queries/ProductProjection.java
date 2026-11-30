@@ -22,12 +22,15 @@ public class ProductProjection {
     }
 
     @QueryHandler
-    public java.util.Optional<Product> on(Find query) {
-        return repository.findById(query.id());
+    public Lookup on(Find query) {
+        return new Lookup(repository.findById(query.id()).orElse(null));
     }
 
     @QueryHandler
-    public List<Product> on(ListAll query) {
-        return repository.findAll();
+    public Results on(ListAll query) {
+        return new Results(repository.findAll());
     }
+
+    public record Lookup(Product value) {}
+    public record Results(List<Product> values) {}
 }

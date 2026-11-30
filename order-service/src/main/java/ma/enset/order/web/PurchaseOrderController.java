@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ma.enset.order.queries.PurchaseOrder;
+import ma.enset.order.queries.PurchaseOrderProjection;
 
 @RestController
 @RequestMapping("/orders")
@@ -38,13 +39,14 @@ public class PurchaseOrderController {
 
     @GetMapping
     public CompletableFuture<List<PurchaseOrder>> list() {
-        return queries.query(new ListAll(), ResponseTypes.multipleInstancesOf(PurchaseOrder.class));
+        return queries.query(new ListAll(), ResponseTypes.instanceOf(PurchaseOrderProjection.Results.class))
+                .thenApply(PurchaseOrderProjection.Results::values);
     }
 
     @GetMapping("/{id}")
     public CompletableFuture<ResponseEntity<PurchaseOrder>> find(@PathVariable String id) {
-        return queries.query(new Find(id), ResponseTypes.optionalInstanceOf(PurchaseOrder.class))
-                .thenApply(ResponseEntity::of);
+        return queries.query(new Find(id), ResponseTypes.instanceOf(PurchaseOrderProjection.Lookup.class))
+                .thenApply(result -> ResponseEntity.ofNullable(result.value()));
     }
 
     @PutMapping("/{id}/status")

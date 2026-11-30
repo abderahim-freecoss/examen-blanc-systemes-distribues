@@ -14,6 +14,7 @@ public class PurchaseOrder {
     private String customerId;
     private LocalDate deliveryDate;
     private String deliveryAddress;
+    @Column(name = "order_lines")
     @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
     private List<OrderLine> lines;
     private Instant orderedAt;

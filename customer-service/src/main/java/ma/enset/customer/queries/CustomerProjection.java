@@ -22,12 +22,15 @@ public class CustomerProjection {
     }
 
     @QueryHandler
-    public java.util.Optional<Customer> on(Find query) {
-        return repository.findById(query.id());
+    public Lookup on(Find query) {
+        return new Lookup(repository.findById(query.id()).orElse(null));
     }
 
     @QueryHandler
-    public List<Customer> on(ListAll query) {
-        return repository.findAll();
+    public Results on(ListAll query) {
+        return new Results(repository.findAll());
     }
+
+    public record Lookup(Customer value) {}
+    public record Results(List<Customer> values) {}
 }

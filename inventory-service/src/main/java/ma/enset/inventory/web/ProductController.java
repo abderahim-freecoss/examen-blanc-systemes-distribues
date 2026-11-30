@@ -14,6 +14,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ma.enset.inventory.queries.Product;
+import ma.enset.inventory.queries.ProductProjection;
+import ma.enset.inventory.queries.CategoryProjection;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
@@ -31,7 +33,7 @@ public class ProductController {
     @ResponseStatus(HttpStatus.CREATED)
     public CompletableFuture<Map<String, String>> create(@Valid @RequestBody Data data) {
         if (queries.query(new ma.enset.inventory.common.CategoryMessages.Find(data.categoryId()),
-                ResponseTypes.optionalInstanceOf(ma.enset.inventory.queries.Category.class)).join().isEmpty()) {
+                ResponseTypes.instanceOf(CategoryProjection.Lookup.class)).join().value() == null) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Catégorie inconnue");
         }
         String id = UUID.randomUUID().toString();
@@ -40,12 +42,13 @@ public class ProductController {
 
     @GetMapping
     public CompletableFuture<List<Product>> list() {
-        return queries.query(new ListAll(), ResponseTypes.multipleInstancesOf(Product.class));
+        return queries.query(new ListAll(), ResponseTypes.instanceOf(ProductProjection.Results.class))
+                .thenApply(ProductProjection.Results::values);
     }
 
     @GetMapping("/{id}")
     public CompletableFuture<ResponseEntity<Product>> find(@PathVariable String id) {
-        return queries.query(new Find(id), ResponseTypes.optionalInstanceOf(Product.class))
-                .thenApply(ResponseEntity::of);
+        return queries.query(new Find(id), ResponseTypes.instanceOf(ProductProjection.Lookup.class))
+                .thenApply(result -> ResponseEntity.ofNullable(result.value()));
     }
 }

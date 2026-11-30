@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ma.enset.inventory.queries.Category;
+import ma.enset.inventory.queries.CategoryProjection;
 
 @RestController
 @RequestMapping("/categories")
@@ -35,12 +36,13 @@ public class CategoryController {
 
     @GetMapping
     public CompletableFuture<List<Category>> list() {
-        return queries.query(new ListAll(), ResponseTypes.multipleInstancesOf(Category.class));
+        return queries.query(new ListAll(), ResponseTypes.instanceOf(CategoryProjection.Results.class))
+                .thenApply(CategoryProjection.Results::values);
     }
 
     @GetMapping("/{id}")
     public CompletableFuture<ResponseEntity<Category>> find(@PathVariable String id) {
-        return queries.query(new Find(id), ResponseTypes.optionalInstanceOf(Category.class))
-                .thenApply(ResponseEntity::of);
+        return queries.query(new Find(id), ResponseTypes.instanceOf(CategoryProjection.Lookup.class))
+                .thenApply(result -> ResponseEntity.ofNullable(result.value()));
     }
 }

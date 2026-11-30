@@ -57,8 +57,8 @@ public class OrderAnalytics {
     @GetMapping("/analytics/orders")
     public List<WindowSummary> windows() {
         var streams = factory.getObject().getKafkaStreams();
-        if (streams == null) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Kafka Streams démarre");
+        if (streams == null || streams.state() != KafkaStreams.State.RUNNING) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Projection Kafka indisponible");
         }
         List<WindowSummary> result = new ArrayList<>();
         try {

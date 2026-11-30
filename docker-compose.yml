@@ -24,15 +24,19 @@ services:
 
   axonserver:
     image: axoniq/axonserver:2024.2.4
+    hostname: axonserver
     mem_limit: 512m
     environment:
       JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2 -Xmx320m
       AXONIQ_AXONSERVER_STANDALONE: "true"
+      AXONIQ_AXONSERVER_NAME: axonserver
       AXONIQ_AXONSERVER_HOSTNAME: axonserver
+      AXONIQ_AXONSERVER_INTERNALHOSTNAME: axonserver
     ports: ["127.0.0.1:8024:8024"]
     volumes:
       - axon-data:/axonserver/data
       - axon-events:/axonserver/events
+      - axon-log:/axonserver/log
 
   kafka:
     image: apache/kafka:3.9.1
@@ -48,7 +52,9 @@ services:
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_NUM_PARTITIONS: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_NUM_PARTITIONS: 1
@@ -197,6 +203,7 @@ volumes:
   mysql-data:
   axon-data:
   axon-events:
+  axon-log:
   kafka-data:
 
 

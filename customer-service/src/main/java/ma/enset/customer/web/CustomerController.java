@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ma.enset.customer.queries.Customer;
+import ma.enset.customer.queries.CustomerProjection;
 
 @RestController
 @RequestMapping("/customers")
@@ -35,12 +36,13 @@ public class CustomerController {
 
     @GetMapping
     public CompletableFuture<List<Customer>> list() {
-        return queries.query(new ListAll(), ResponseTypes.multipleInstancesOf(Customer.class));
+        return queries.query(new ListAll(), ResponseTypes.instanceOf(CustomerProjection.Results.class))
+                .thenApply(CustomerProjection.Results::values);
     }
 
     @GetMapping("/{id}")
     public CompletableFuture<ResponseEntity<Customer>> find(@PathVariable String id) {
-        return queries.query(new Find(id), ResponseTypes.optionalInstanceOf(Customer.class))
-                .thenApply(ResponseEntity::of);
+        return queries.query(new Find(id), ResponseTypes.instanceOf(CustomerProjection.Lookup.class))
+                .thenApply(result -> ResponseEntity.ofNullable(result.value()));
     }
 }

@@ -22,7 +22,7 @@ function Wait-Result([scriptblock]$Check, [string]$Description, [int]$Attempts =
 function Call-Api([string]$Path, [string]$Method = 'Get', $Body = $null) {
     $request = @{ Uri = "$Gateway$Path"; Method = $Method; Headers = $headers }
     if ($null -ne $Body) {
-        $request.ContentType = 'application/json'
+        $request.ContentType = 'application/json; charset=utf-8'
         $request.Body = $Body | ConvertTo-Json -Depth 8 -Compress
     }
     Invoke-RestMethod @request

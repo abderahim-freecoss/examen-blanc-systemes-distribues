@@ -33,13 +33,16 @@ public class PurchaseOrderProjection {
     }
 
     @QueryHandler
-    public java.util.Optional<PurchaseOrder> on(Find query) {
-        return repository.findById(query.id());
+    public Lookup on(Find query) {
+        return new Lookup(repository.findById(query.id()).orElse(null));
     }
 
     @QueryHandler
-    public List<PurchaseOrder> on(ListAll query) {
-        return repository.findAll();
+    public Results on(ListAll query) {
+        return new Results(repository.findAll());
     }
+
+    public record Lookup(PurchaseOrder value) {}
+    public record Results(List<PurchaseOrder> values) {}
 }
 
