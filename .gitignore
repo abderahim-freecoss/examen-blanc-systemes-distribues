@@ -5,7 +5,8 @@ dist/
 .idea/
 *.iml
 
-/docs/
-/output/
 /rapport.zip
 /rapport/
+
+/docs/
+/output/

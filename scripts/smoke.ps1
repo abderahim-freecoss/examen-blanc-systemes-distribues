@@ -19,8 +19,21 @@ function Wait-Result([scriptblock]$Check, [string]$Description, [int]$Attempts =
     throw "Délai dépassé ($Description). $lastError"
 }
 
+function Get-Authorization {
+    if (!$script:accessToken -or (Get-Date) -ge $script:tokenExpiry) {
+        $credential = Invoke-RestMethod -Uri "$Identity/realms/orders/protocol/openid-connect/token" -Method Post -TimeoutSec 30 -Body @{
+            grant_type = 'client_credentials'
+            client_id = 'orders-smoke'
+            client_secret = $ClientSecret
+        }
+        $script:accessToken = $credential.access_token
+        $script:tokenExpiry = (Get-Date).AddSeconds([Math]::Max(1, $credential.expires_in - 20))
+    }
+    return @{ Authorization = "Bearer $script:accessToken" }
+}
+
 function Call-Api([string]$Path, [string]$Method = 'Get', $Body = $null) {
-    $request = @{ Uri = "$Gateway$Path"; Method = $Method; Headers = $headers }
+    $request = @{ Uri = "$Gateway$Path"; Method = $Method; Headers = (Get-Authorization); TimeoutSec = 30 }
     if ($null -ne $Body) {
         $request.ContentType = 'application/json; charset=utf-8'
         $request.Body = $Body | ConvertTo-Json -Depth 8 -Compress
@@ -39,14 +52,7 @@ $null = Wait-Result {
 } 'réponse HTTP 401 de la passerelle' $StartupAttempts
 Write-Host 'OK OAuth2 : accès anonyme refusé (401).'
 
-$token = Wait-Result {
-    Invoke-RestMethod -Uri "$Identity/realms/orders/protocol/openid-connect/token" -Method Post -Body @{
-        grant_type = 'client_credentials'
-        client_id = 'orders-smoke'
-        client_secret = $ClientSecret
-    }
-} 'jeton Keycloak' $StartupAttempts
-$headers = @{ Authorization = "Bearer $($token.access_token)" }
+$null = Wait-Result { Get-Authorization } 'jeton Keycloak' $StartupAttempts
 $null = Wait-Result { $null = Call-Api '/customers'; $true } 'customer-service disponible' $StartupAttempts
 $null = Wait-Result { $null = Call-Api '/categories'; $true } 'inventory-service disponible' $StartupAttempts
 $null = Wait-Result { $null = Call-Api '/orders'; $true } 'order-service disponible' $StartupAttempts
@@ -80,9 +86,12 @@ Write-Host 'OK Commandes : remise calculée et activation projetée.'
 
 $event = [DateTimeOffset]$readOrder.orderedAt
 $window = Wait-Result {
-    Call-Api '/analytics/orders' | Where-Object {
-        $event -ge [DateTimeOffset]$_.start -and $event -lt [DateTimeOffset]$_.end
-    } | Select-Object -First 1
+    $windows = Call-Api '/analytics/orders'
+    foreach ($candidate in $windows) {
+        if ($event -ge [DateTimeOffset]$candidate.start -and $event -lt [DateTimeOffset]$candidate.end) {
+            return $candidate
+        }
+    }
 } 'fenêtre Kafka Streams'
 if ($window.count -lt 1 -or [decimal]$window.total -lt [decimal]45.90 -or
     (([DateTimeOffset]$window.end) - ([DateTimeOffset]$window.start)).TotalSeconds -ne 5) {
